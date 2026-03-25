@@ -1,0 +1,105 @@
+{% extends "employee/layout.html" %}
+{% block title %}Phishing Test - Email {{ current }} of {{ total }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-xl-8">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 style="color:#1e293b;" class="fw-bold mb-0">
+                <i class="fas fa-fish text-danger me-2"></i>Phishing Awareness Test
+            </h4>
+            <span class="badge bg-primary fs-6">{{ current }} / {{ total }}</span>
+        </div>
+
+        <!-- Progress -->
+        <div class="mb-4">
+            <div class="progress" style="height:6px;border-radius:3px;">
+                <div class="progress-bar" style="width:{{ (current / total * 100)|round|int }}%;background:linear-gradient(90deg,#1a56db,#0ea5e9);border-radius:3px;"></div>
+            </div>
+        </div>
+
+        <div class="alert mb-3" style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;">
+            <i class="fas fa-eye me-2" style="color:#1a56db;"></i>
+            <span style="color:#1e40af;">Carefully read this email. Is it a legitimate email or a phishing attempt?</span>
+        </div>
+
+        <!-- Email Display -->
+        <div class="card mb-4" style="background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,0.08);">
+            <div class="p-3" style="background:#f1f5f9;border-bottom:1px solid #e2e8f0;">
+                <div class="row g-1">
+                    <div class="col-12">
+                        <span style="color:#94a3b8;" class="small">From: </span>
+                        <code style="color:#475569;font-size:13px;">{{ email.sender }}</code>
+                    </div>
+                    <div class="col-12">
+                        <span style="color:#94a3b8;" class="small">Subject: </span>
+                        <strong style="color:#1e293b;">{{ email.subject }}</strong>
+                    </div>
+                </div>
+            </div>
+            <div class="p-4" style="min-height:200px;">
+                <pre style="white-space:pre-wrap;font-family:inherit;color:#334155;margin:0;line-height:1.6;font-size:14px;">{{ email.body }}</pre>
+            </div>
+        </div>
+
+        <!-- Answer Form -->
+        <form method="POST" action="{{ url_for('phishing.phishing_question') }}">
+            <p style="color:#1e293b;" class="fw-bold mb-3">Is this email legitimate or a phishing attempt?</p>
+            <div class="row g-3">
+                <div class="col-6">
+                    <label class="card p-4 text-center cursor-pointer phishing-choice"
+                           style="background:#ffffff;border:2px solid #10b981;border-radius:12px;cursor:pointer;transition:all 0.2s;"
+                           id="legitBtn">
+                        <input type="radio" name="prediction" value="0" class="d-none" id="legitRadio">
+                        <i class="fas fa-check-circle text-success fs-2 mb-2 d-block"></i>
+                        <span style="color:#1e293b;" class="fw-bold">Legitimate</span>
+                        <small style="color:#64748b;" class="d-block mt-1">This is a safe email</small>
+                    </label>
+                </div>
+                <div class="col-6">
+                    <label class="card p-4 text-center cursor-pointer phishing-choice"
+                           style="background:#ffffff;border:2px solid #ef4444;border-radius:12px;cursor:pointer;transition:all 0.2s;"
+                           id="phishBtn">
+                        <input type="radio" name="prediction" value="1" class="d-none" id="phishRadio">
+                        <i class="fas fa-fish text-danger fs-2 mb-2 d-block"></i>
+                        <span style="color:#1e293b;" class="fw-bold">Phishing</span>
+                        <small style="color:#64748b;" class="d-block mt-1">This is a phishing attempt</small>
+                    </label>
+                </div>
+            </div>
+            <div class="mt-4 text-center">
+                <button type="submit" id="submitBtn" class="btn btn-primary btn-lg px-5 fw-bold" disabled>
+                    <i class="fas fa-arrow-right me-2"></i>
+                    {{ 'Submit & Next' if current < total else 'Submit & See Results' }}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+var legitBtn = document.getElementById('legitBtn');
+var phishBtn = document.getElementById('phishBtn');
+var submitBtn = document.getElementById('submitBtn');
+
+function selectChoice(selected, other) {
+    selected.style.transform = 'scale(1.03)';
+    selected.style.boxShadow = '0 0 20px rgba(26,86,219,0.2)';
+    other.style.transform = 'scale(1)';
+    other.style.boxShadow = 'none';
+    submitBtn.disabled = false;
+}
+
+legitBtn.addEventListener('click', function() {
+    document.getElementById('legitRadio').checked = true;
+    selectChoice(legitBtn, phishBtn);
+});
+
+phishBtn.addEventListener('click', function() {
+    document.getElementById('phishRadio').checked = true;
+    selectChoice(phishBtn, legitBtn);
+});
+</script>
+{% endblock %}

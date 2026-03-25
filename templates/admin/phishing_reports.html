@@ -1,0 +1,158 @@
+{% extends "admin/layout.html" %}
+{% block title %}Phishing Reports{% endblock %}
+{% block page_title %}Phishing Reports{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <p style="color:#64748b;" class="mb-0">Review and manage employee-submitted phishing email reports</p>
+    <div class="d-flex gap-2">
+        <span class="badge bg-warning text-dark px-3 py-2">{{ reports | selectattr('status', 'equalto', 'pending') | list | length }} Pending</span>
+        <span class="badge bg-primary px-3 py-2">{{ reports | selectattr('status', 'equalto', 'investigating') | list | length }} Investigating</span>
+    </div>
+</div>
+
+<div class="card" style="border-radius:12px;">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4 py-3">Reporter</th>
+                        <th class="py-3">Sender</th>
+                        <th class="py-3">Subject</th>
+                        <th class="py-3">Status</th>
+                        <th class="py-3">Date</th>
+                        <th class="py-3">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in reports %}
+                    <tr style="cursor:pointer;" onclick="openReportModal({{ r.id }})">
+                        <td class="ps-4 py-3">
+                            <div style="color:#1e293b;font-weight:500;">{{ r.first_name }} {{ r.last_name }}</div>
+                            <div style="color:#94a3b8;" class="small">{{ r.email }}</div>
+                        </td>
+                        <td class="py-3">
+                            <code style="color:#64748b;font-size:12px;">{{ (r.email_sender or 'Unknown')[:50] }}</code>
+                        </td>
+                        <td class="py-3" style="color:#475569;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                            {{ (r.email_subject or 'No Subject')[:60] }}
+                        </td>
+                        <td class="py-3">
+                            <span class="badge {% if r.status == 'pending' %}bg-warning text-dark{% elif r.status == 'investigating' %}bg-primary{% elif r.status == 'resolved' %}bg-success{% else %}bg-secondary{% endif %}">
+                                {{ r.status | title }}
+                            </span>
+                        </td>
+                        <td class="py-3 small" style="color:#94a3b8;">{{ r.created_at.strftime('%d %b %Y %H:%M') if r.created_at else '' }}</td>
+                        <td class="py-3" onclick="event.stopPropagation();">
+                            <button class="btn btn-sm btn-outline-primary" onclick="openReportModal({{ r.id }})">
+                                <i class="fas fa-eye me-1"></i>View
+                            </button>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5" style="color:#94a3b8;">
+                            <i class="fas fa-flag fs-3 mb-2 d-block"></i>No phishing reports submitted yet
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Detail Modals -->
+{% for r in reports %}
+<div class="modal fade" id="reportModal{{ r.id }}" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content" style="border:none;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,0.15);">
+            <div class="modal-header" style="background:#f8fafc;border-bottom:1px solid #e2e8f0;border-radius:16px 16px 0 0;">
+                <h5 class="modal-title fw-bold" style="color:#1e293b;">
+                    <i class="fas fa-flag me-2" style="color:#ef4444;"></i>Phishing Report #{{ r.id }}
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <small style="color:#94a3b8;">Reported by</small>
+                        <div style="color:#1e293b;font-weight:500;">{{ r.first_name }} {{ r.last_name }}</div>
+                        <div style="color:#94a3b8;font-size:12px;">{{ r.email }}</div>
+                    </div>
+                    <div class="col-md-6">
+                        <small style="color:#94a3b8;">Reported on</small>
+                        <div style="color:#1e293b;">{{ r.created_at.strftime('%d %b %Y at %H:%M') if r.created_at else 'Unknown' }}</div>
+                    </div>
+                </div>
+
+                <!-- Email Preview -->
+                <div class="card mb-3" style="border-radius:10px;overflow:hidden;border:1px solid #e2e8f0;">
+                    <div class="p-3" style="background:#f1f5f9;border-bottom:1px solid #e2e8f0;">
+                        <div class="mb-1">
+                            <span style="color:#94a3b8;font-size:12px;">From: </span>
+                            <code style="color:#475569;font-size:13px;">{{ r.email_sender or 'Unknown' }}</code>
+                        </div>
+                        <div>
+                            <span style="color:#94a3b8;font-size:12px;">Subject: </span>
+                            <strong style="color:#1e293b;">{{ r.email_subject or 'No Subject' }}</strong>
+                        </div>
+                    </div>
+                    <div class="p-3" style="background:#ffffff;max-height:200px;overflow-y:auto;">
+                        <pre style="white-space:pre-wrap;font-family:inherit;color:#334155;margin:0;font-size:13px;line-height:1.6;">{{ r.email_body or 'No body provided' }}</pre>
+                    </div>
+                </div>
+
+                {% if r.report_reason %}
+                <div class="mb-3 p-3" style="background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;">
+                    <small style="color:#92400e;" class="fw-bold d-block mb-1"><i class="fas fa-comment me-1"></i>Employee's reason for reporting:</small>
+                    <span style="color:#78350f;">{{ r.report_reason }}</span>
+                </div>
+                {% endif %}
+
+                {% if r.admin_comment %}
+                <div class="mb-3 p-3" style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;">
+                    <small style="color:#166534;" class="fw-bold d-block mb-1"><i class="fas fa-user-shield me-1"></i>Previous admin comment:</small>
+                    <span style="color:#14532d;">{{ r.admin_comment }}</span>
+                </div>
+                {% endif %}
+
+                <!-- Update Form -->
+                <form method="POST" action="{{ url_for('admin.update_phishing_report', report_id=r.id) }}">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Update Status</label>
+                            <select name="status" class="form-select">
+                                <option value="pending" {% if r.status == 'pending' %}selected{% endif %}>Pending</option>
+                                <option value="investigating" {% if r.status == 'investigating' %}selected{% endif %}>Investigating</option>
+                                <option value="resolved" {% if r.status == 'resolved' %}selected{% endif %}>Resolved</option>
+                                <option value="dismissed" {% if r.status == 'dismissed' %}selected{% endif %}>Dismissed</option>
+                            </select>
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label">Admin Comment</label>
+                            <input type="text" name="admin_comment" class="form-control"
+                                   placeholder="Add a note about this report..."
+                                   value="{{ r.admin_comment or '' }}">
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i>Update Report
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<script>
+function openReportModal(id) {
+    var modal = new bootstrap.Modal(document.getElementById('reportModal' + id));
+    modal.show();
+}
+</script>
+{% endblock %}

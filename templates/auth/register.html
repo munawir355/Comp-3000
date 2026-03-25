@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block body_class %}auth-bg{% endblock %}
+
+{% block layout %}
+<div class="min-vh-100 d-flex align-items-center justify-content-center py-5"
+     style="background: linear-gradient(135deg, #1a56db 0%, #0ea5e9 100%);">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-7 col-lg-6">
+                <div class="text-center mb-4">
+                    <a href="{{ url_for('index') }}" class="text-decoration-none">
+                        <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
+                             style="width:64px;height:64px;background:rgba(255,255,255,0.2);backdrop-filter:blur(10px);">
+                            <i class="fas fa-shield-alt text-white fs-2"></i>
+                        </div>
+                        <h2 class="text-white fw-bold mt-1 mb-0">CyberAware</h2>
+                    </a>
+                    <p class="mt-2" style="color:rgba(255,255,255,0.75);">Create your employee account</p>
+                </div>
+
+                <div class="card" style="background:#ffffff; border:none; border-radius:16px; box-shadow:0 20px 60px rgba(0,0,0,0.2);">
+                    <div class="card-body p-4">
+                        <form method="POST" action="{{ url_for('auth.register') }}">
+                            <div class="row g-3">
+                                <div class="col-6">
+                                    <label class="form-label">First Name *</label>
+                                    <input type="text" name="first_name" class="form-control"
+                                           placeholder="John" required>
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label">Last Name *</label>
+                                    <input type="text" name="last_name" class="form-control"
+                                           placeholder="Smith" required>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label">Email Address *</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">
+                                            <i class="fas fa-envelope" style="color:#64748b;"></i>
+                                        </span>
+                                        <input type="email" name="email" class="form-control"
+                                               placeholder="you@company.com" required>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label">Employee ID</label>
+                                    <input type="text" name="employee_id" class="form-control"
+                                           placeholder="EMP-001">
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label">Department</label>
+                                    <input type="text" name="department" class="form-control"
+                                           placeholder="IT, Finance...">
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label">Phone</label>
+                                    <input type="text" name="phone" class="form-control"
+                                           placeholder="+44 7xxx xxxxxx">
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label">Password *</label>
+                                    <div class="input-group">
+                                        <input type="password" name="password" id="pw1"
+                                               class="form-control"
+                                               placeholder="Min. 6 chars" required>
+                                        <button type="button" class="btn btn-outline-secondary border-start-0"
+                                                style="border-color:#e2e8f0;"
+                                                onclick="togglePassword('pw1', this)">
+                                            <i class="fas fa-eye" style="color:#64748b;"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label">Confirm Password *</label>
+                                    <input type="password" name="confirm_password" id="pw2"
+                                           class="form-control"
+                                           placeholder="Repeat password" required>
+                                </div>
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-primary w-100 fw-bold py-2">
+                                        <i class="fas fa-user-plus me-2"></i>Create Account
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+
+                        <hr style="border-color:#e2e8f0;" class="my-3">
+                        <p class="text-center mb-0 small" style="color:#64748b;">
+                            Already have an account?
+                            <a href="{{ url_for('auth.login') }}" style="color:#1a56db;font-weight:600;">Sign in</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}Welcome{% endblock %}
+{% block body_class %}{% endblock %}
+
+{% block layout %}
+<nav class="navbar navbar-expand-lg navbar-light sticky-top"
+     style="background:#ffffff;border-bottom:1px solid #e2e8f0;box-shadow:0 2px 8px rgba(0,0,0,0.07);">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="{{ url_for('index') }}">
+            <i class="fas fa-shield-alt me-2" style="color:#1a56db;"></i>
+            <span style="color:#1a56db;">Cyber</span><span style="color:#1e293b;">Aware</span>
+        </a>
+        <div class="ms-auto d-flex gap-2">
+            <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary">Login</a>
+            <a href="{{ url_for('auth.register') }}" class="btn btn-primary">Get Started</a>
+        </div>
+    </div>
+</nav>
+
+<!-- Hero Section -->
+<section class="py-5" style="background: linear-gradient(135deg, #1a56db 0%, #0ea5e9 100%); min-height: 90vh; display:flex;align-items:center;">
+    <div class="container py-5">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <div class="mb-3">
+                    <span class="badge px-3 py-2" style="background:rgba(255,255,255,0.2);color:#ffffff;font-size:13px;border-radius:20px;backdrop-filter:blur(10px);">
+                        <i class="fas fa-shield-alt me-1"></i> Enterprise Security Training
+                    </span>
+                </div>
+                <h1 class="display-4 fw-bold text-white mb-4" style="line-height:1.2;">
+                    Build a <span style="color:#bfdbfe;">Cyber-Resilient</span><br>Workforce
+                </h1>
+                <p class="lead mb-4" style="color:rgba(255,255,255,0.85);">
+                    Train your employees with interactive cybersecurity courses, quiz assessments, and AI-powered phishing detection tests.
+                </p>
+                <div class="d-flex gap-3 flex-wrap">
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-lg px-4 fw-bold"
+                       style="background:#ffffff;color:#1a56db;border:none;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,0.15);">
+                        <i class="fas fa-rocket me-2"></i>Get Started Free
+                    </a>
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-lg px-4"
+                       style="background:rgba(255,255,255,0.15);color:#ffffff;border:2px solid rgba(255,255,255,0.4);border-radius:8px;backdrop-filter:blur(10px);">
+                        <i class="fas fa-sign-in-alt me-2"></i>Login
+                    </a>
+                </div>
+                <div class="row mt-5 g-3">
+                    <div class="col-4 text-center">
+                        <div class="text-white fw-bold fs-4">5+</div>
+                        <div style="color:rgba(255,255,255,0.7);" class="small">Security Domains</div>
+                    </div>
+                    <div class="col-4 text-center">
+                        <div class="text-white fw-bold fs-4">AI</div>
+                        <div style="color:rgba(255,255,255,0.7);" class="small">Phishing Detection</div>
+                    </div>
+                    <div class="col-4 text-center">
+                        <div class="text-white fw-bold fs-4">3x</div>
+                        <div style="color:rgba(255,255,255,0.7);" class="small">Quiz Attempts</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 mt-5 mt-lg-0">
+                <div class="row g-3">
+                    <div class="col-6">
+                        <div class="card p-3 h-100" style="background:rgba(255,255,255,0.95);border:none;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.1);">
+                            <i class="fas fa-graduation-cap fs-2 mb-2" style="color:#1a56db;"></i>
+                            <h6 style="color:#1e293b;font-weight:700;">Interactive Courses</h6>
+                            <p style="color:#64748b;" class="small mb-0">Password Security, Phishing, System Security & more</p>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="card p-3 h-100" style="background:rgba(255,255,255,0.95);border:none;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.1);">
+                            <i class="fas fa-brain fs-2 mb-2" style="color:#f59e0b;"></i>
+                            <h6 style="color:#1e293b;font-weight:700;">MCQ Quizzes</h6>
+                            <p style="color:#64748b;" class="small mb-0">Test knowledge with instant feedback & explanations</p>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="card p-3 h-100" style="background:rgba(255,255,255,0.95);border:none;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.1);">
+                            <i class="fas fa-fish fs-2 mb-2" style="color:#ef4444;"></i>
+                            <h6 style="color:#1e293b;font-weight:700;">Phishing Simulator</h6>
+                            <p style="color:#64748b;" class="small mb-0">AI-powered email classification training</p>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="card p-3 h-100" style="background:rgba(255,255,255,0.95);border:none;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.1);">
+                            <i class="fas fa-chart-line fs-2 mb-2" style="color:#10b981;"></i>
+                            <h6 style="color:#1e293b;font-weight:700;">Security Reports</h6>
+                            <p style="color:#64748b;" class="small mb-0">Track progress with detailed analytics</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5" style="background:#f0f4f8;">
+    <div class="container py-4">
+        <div class="text-center mb-5">
+            <h2 style="color:#1e293b;" class="fw-bold">Everything You Need to Stay <span style="color:#1a56db;">Cyber Safe</span></h2>
+            <p style="color:#64748b;">A complete security awareness training platform for modern organizations</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card h-100 text-center p-4 feature-card" style="border-radius:16px;">
+                    <div class="feature-icon mx-auto mb-3 rounded-circle d-flex align-items-center justify-content-center"
+                         style="width:70px;height:70px;background:linear-gradient(135deg,#1a56db,#0ea5e9);">
+                        <i class="fas fa-user-shield text-white fs-3"></i>
+                    </div>
+                    <h5 style="color:#1e293b;" class="fw-bold">Role-Based Access</h5>
+                    <p style="color:#64748b;">Separate admin and employee portals with full access control.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 text-center p-4 feature-card" style="border-radius:16px;">
+                    <div class="feature-icon mx-auto mb-3 rounded-circle d-flex align-items-center justify-content-center"
+                         style="width:70px;height:70px;background:linear-gradient(135deg,#ef4444,#f87171);">
+                        <i class="fas fa-envelope-open-text text-white fs-3"></i>
+                    </div>
+                    <h5 style="color:#1e293b;" class="fw-bold">AI Phishing Detection</h5>
+                    <p style="color:#64748b;">Machine learning model trained on real phishing email datasets.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 text-center p-4 feature-card" style="border-radius:16px;">
+                    <div class="feature-icon mx-auto mb-3 rounded-circle d-flex align-items-center justify-content-center"
+                         style="width:70px;height:70px;background:linear-gradient(135deg,#10b981,#0ea5e9);">
+                        <i class="fas fa-trophy text-white fs-3"></i>
+                    </div>
+                    <h5 style="color:#1e293b;" class="fw-bold">Progress Tracking</h5>
+                    <p style="color:#64748b;">Real-time security scores, course completions, and quiz analytics.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="py-4" style="background:#ffffff;border-top:1px solid #e2e8f0;">
+    <div class="container text-center">
+        <p style="color:#94a3b8;" class="mb-0">
+            <i class="fas fa-shield-alt me-2" style="color:#1a56db;"></i>
+            <strong style="color:#1a56db;">CyberAware</strong> &copy; 2025 — Empowering secure digital behavior
+        </p>
+    </div>
+</footer>
+{% endblock %}

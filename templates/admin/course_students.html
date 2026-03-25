@@ -1,0 +1,67 @@
+{% extends "admin/layout.html" %}
+{% block title %}Course Students{% endblock %}
+{% block page_title %}Students: {{ course.title if course else '' }}{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <a href="{{ url_for('admin.courses') }}" class="btn btn-outline-secondary btn-sm">
+        <i class="fas fa-arrow-left me-1"></i>Back to Courses
+    </a>
+</div>
+
+<div class="card" style="border-radius:12px;">
+    <div class="card-header py-3" style="background:#f8fafc;border-bottom:1px solid #e2e8f0;border-radius:12px 12px 0 0;">
+        <h6 style="color:#1e293b;" class="mb-0 fw-bold"><i class="fas fa-users me-2" style="color:#1a56db;"></i>Enrolled Students</h6>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4 py-3">Student</th>
+                        <th class="py-3">Department</th>
+                        <th class="py-3">Enrolled</th>
+                        <th class="py-3">Deadline</th>
+                        <th class="py-3">Status</th>
+                        <th class="py-3">Best Score</th>
+                        <th class="py-3">Attempts</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in students %}
+                    <tr>
+                        <td class="ps-4 py-3">
+                            <div style="color:#1e293b;font-weight:500;">{{ s.first_name }} {{ s.last_name }}</div>
+                            <div style="color:#94a3b8;" class="small">{{ s.email }}</div>
+                        </td>
+                        <td class="py-3" style="color:#64748b;">{{ s.department or 'N/A' }}</td>
+                        <td class="py-3 small" style="color:#94a3b8;">{{ s.enrolled_at.strftime('%d %b %Y') if s.enrolled_at else '-' }}</td>
+                        <td class="py-3 small" style="color:#94a3b8;">{{ s.deadline_at.strftime('%d %b %Y') if s.deadline_at else '-' }}</td>
+                        <td class="py-3">
+                            <span class="badge {% if s.status == 'completed' %}bg-success{% elif s.status == 'in_progress' %}bg-warning{% else %}bg-secondary{% endif %}">
+                                {{ s.status | replace('_', ' ') | title }}
+                            </span>
+                        </td>
+                        <td class="py-3">
+                            {% if s.best_score is not none and s.total_q %}
+                            {% set pct = (s.best_score / s.total_q * 100)|round(0)|int %}
+                            <span class="badge {% if pct >= 80 %}bg-success{% elif pct >= 60 %}bg-warning{% else %}bg-danger{% endif %}">
+                                {{ s.best_score }}/{{ s.total_q }} ({{ pct }}%)
+                            </span>
+                            {% else %}
+                            <span style="color:#94a3b8;">Not taken</span>
+                            {% endif %}
+                        </td>
+                        <td class="py-3" style="color:#64748b;">{{ s.attempts or 0 }}/3</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center py-5" style="color:#94a3b8;">No students enrolled yet</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

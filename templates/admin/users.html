@@ -1,0 +1,157 @@
+{% extends "admin/layout.html" %}
+{% block title %}User Management{% endblock %}
+{% block page_title %}User Management{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <p style="color:#64748b;" class="mb-0">Manage employee accounts, roles and access</p>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addUserModal">
+        <i class="fas fa-user-plus me-2"></i>Add User
+    </button>
+</div>
+
+<div class="card" style="border-radius:12px;">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4 py-3">User</th>
+                        <th class="py-3">Department</th>
+                        <th class="py-3">Role</th>
+                        <th class="py-3">Courses</th>
+                        <th class="py-3">Avg Score</th>
+                        <th class="py-3">Status</th>
+                        <th class="py-3">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in users %}
+                    <tr>
+                        <td class="ps-4 py-3">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold"
+                                     style="width:36px;height:36px;background:{% if u.role == 'admin' %}#ef4444{% else %}#1a56db{% endif %};flex-shrink:0;font-size:13px;">
+                                    {{ u.first_name[0] }}{{ u.last_name[0] }}
+                                </div>
+                                <div>
+                                    <div style="color:#1e293b;font-weight:500;">{{ u.first_name }} {{ u.last_name }}</div>
+                                    <div style="color:#94a3b8;" class="small">{{ u.email }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="py-3" style="color:#64748b;">{{ u.department or '-' }}</td>
+                        <td class="py-3">
+                            <span class="badge {% if u.role == 'admin' %}bg-danger{% else %}bg-primary{% endif %}">
+                                {{ u.role | title }}
+                            </span>
+                        </td>
+                        <td class="py-3" style="color:#64748b;">{{ u.enrolled_courses or 0 }}</td>
+                        <td class="py-3">
+                            {% set score = u.avg_score|float if u.avg_score else 0 %}
+                            {% if score > 0 %}
+                            <span class="badge {% if score >= 80 %}bg-success{% elif score >= 60 %}bg-warning{% else %}bg-danger{% endif %}">
+                                {{ "%.0f"|format(score) }}%
+                            </span>
+                            {% else %}
+                            <span style="color:#94a3b8;">-</span>
+                            {% endif %}
+                        </td>
+                        <td class="py-3">
+                            <span class="badge {% if u.is_active %}bg-success{% else %}bg-secondary{% endif %}">
+                                {{ 'Active' if u.is_active else 'Inactive' }}
+                            </span>
+                        </td>
+                        <td class="py-3">
+                            {% if u.id != current_user.id %}
+                            <div class="d-flex gap-2 flex-wrap">
+                                <form method="POST" action="{{ url_for('admin.toggle_user', user_id=u.id) }}" class="d-inline">
+                                    <button type="submit" class="btn btn-sm {% if u.is_active %}btn-outline-warning{% else %}btn-outline-success{% endif %}">
+                                        <i class="fas fa-{% if u.is_active %}ban{% else %}check{% endif %}"></i>
+                                    </button>
+                                </form>
+                                <form method="POST" action="{{ url_for('admin.change_role', user_id=u.id) }}" class="d-inline d-flex gap-1">
+                                    <select name="role" class="form-select form-select-sm" style="width:110px;">
+                                        <option value="employee" {% if u.role == 'employee' %}selected{% endif %}>Employee</option>
+                                        <option value="admin" {% if u.role == 'admin' %}selected{% endif %}>Admin</option>
+                                    </select>
+                                    <button type="submit" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-save"></i>
+                                    </button>
+                                </form>
+                            </div>
+                            {% else %}
+                            <span style="color:#94a3b8;" class="small">Current user</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center py-5" style="color:#94a3b8;">
+                            <i class="fas fa-users fs-3 mb-2 d-block"></i>No users found
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Add User Modal -->
+<div class="modal fade" id="addUserModal" tabindex="-1" aria-labelledby="addUserModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content" style="border:none;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,0.15);">
+            <div class="modal-header" style="background:#f8fafc;border-bottom:1px solid #e2e8f0;border-radius:16px 16px 0 0;">
+                <h5 class="modal-title fw-bold" style="color:#1e293b;" id="addUserModalLabel">
+                    <i class="fas fa-user-plus me-2" style="color:#1a56db;"></i>Create New User
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="POST" action="{{ url_for('admin.create_user') }}">
+                <div class="modal-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">First Name *</label>
+                            <input type="text" name="first_name" class="form-control" placeholder="John" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Last Name *</label>
+                            <input type="text" name="last_name" class="form-control" placeholder="Smith" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Email Address *</label>
+                            <input type="email" name="email" class="form-control" placeholder="employee@company.com" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Employee ID</label>
+                            <input type="text" name="employee_id" class="form-control" placeholder="EMP-001">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Department</label>
+                            <input type="text" name="department" class="form-control" placeholder="IT, Finance...">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Password *</label>
+                            <input type="password" name="password" class="form-control" placeholder="Min. 6 characters" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Role *</label>
+                            <select name="role" class="form-select" required>
+                                <option value="employee" selected>Employee</option>
+                                <option value="admin">Admin</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer" style="background:#f8fafc;border-top:1px solid #e2e8f0;border-radius:0 0 16px 16px;">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary px-4">
+                        <i class="fas fa-user-plus me-2"></i>Create User
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

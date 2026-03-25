@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block body_class %}employee-layout{% endblock %}
+
+{% block layout %}
+<!-- Top Navbar -->
+<nav class="navbar navbar-expand-lg navbar-light sticky-top"
+     style="background:#ffffff;border-bottom:1px solid #e2e8f0;box-shadow:0 2px 8px rgba(0,0,0,0.07);">
+    <div class="container-fluid px-4">
+        <a class="navbar-brand fw-bold" href="{{ url_for('index') }}">
+            <i class="fas fa-shield-alt me-2" style="color:#1a56db;"></i>
+            <span style="color:#1a56db;">Cyber</span><span style="color:#1e293b;">Aware</span>
+        </a>
+
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link fw-500 {% if request.endpoint == 'employee.dashboard' %}active{% endif %}"
+                       style="color:{% if request.endpoint == 'employee.dashboard' %}#1a56db{% else %}#64748b{% endif %};"
+                       href="{{ url_for('employee.dashboard') }}">
+                        <i class="fas fa-home me-1"></i>Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if 'course' in (request.endpoint or '') %}active{% endif %}"
+                       style="color:{% if 'course' in (request.endpoint or '') %}#1a56db{% else %}#64748b{% endif %};"
+                       href="{{ url_for('employee.courses') }}">
+                        <i class="fas fa-book me-1"></i>Courses
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.endpoint == 'employee.password_analyzer' %}active{% endif %}"
+                       style="color:{% if request.endpoint == 'employee.password_analyzer' %}#1a56db{% else %}#64748b{% endif %};"
+                       href="{{ url_for('employee.password_analyzer') }}">
+                        <i class="fas fa-key me-1"></i>Password Analyzer
+                    </a>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle {% if 'phishing' in (request.endpoint or '') %}active{% endif %}"
+                       style="color:{% if 'phishing' in (request.endpoint or '') %}#1a56db{% else %}#64748b{% endif %};"
+                       href="#" role="button" data-bs-toggle="dropdown">
+                        <i class="fas fa-fish me-1"></i>Phishing
+                    </a>
+                    <ul class="dropdown-menu" style="background:#ffffff;border:1px solid #e2e8f0;box-shadow:0 8px 24px rgba(0,0,0,0.1);">
+                        <li>
+                            <a class="dropdown-item" style="color:#475569;" href="{{ url_for('phishing.phishing_test') }}">
+                                <i class="fas fa-play-circle me-2 text-danger"></i>Awareness Test (5 Emails)
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" style="color:#475569;" href="{{ url_for('phishing.phishing_custom') }}">
+                                <i class="fas fa-search me-2" style="color:#1a56db;"></i>Check a Suspicious Email
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.endpoint == 'employee.profile' %}active{% endif %}"
+                       style="color:{% if request.endpoint == 'employee.profile' %}#1a56db{% else %}#64748b{% endif %};"
+                       href="{{ url_for('employee.profile') }}">
+                        <i class="fas fa-user me-1"></i>Profile
+                    </a>
+                </li>
+            </ul>
+
+            <div class="d-flex align-items-center gap-3">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold"
+                         style="width:34px;height:34px;font-size:12px;background:linear-gradient(135deg,#1a56db,#0ea5e9);">
+                        {{ current_user.first_name[0] }}{{ current_user.last_name[0] }}
+                    </div>
+                    <span style="color:#1e293b;" class="small d-none d-md-inline fw-500">{{ current_user.first_name }}</span>
+                </div>
+                <a href="{{ url_for('auth.logout') }}" class="btn btn-sm" style="border:1px solid #ef4444;color:#ef4444;border-radius:6px;">
+                    <i class="fas fa-sign-out-alt me-1"></i>Logout
+                </a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div style="background:#f0f4f8;min-height:calc(100vh - 62px);">
+    <div class="container-fluid px-4 py-4">
+        {% block content %}{% endblock %}
+    </div>
+</div>
+
+<footer class="py-3" style="background:#ffffff;border-top:1px solid #e2e8f0;">
+    <div class="container text-center">
+        <p style="color:#94a3b8;" class="mb-0 small">
+            <i class="fas fa-shield-alt me-1" style="color:#1a56db;"></i>
+            <strong style="color:#1a56db;">CyberAware</strong> &copy; 2025
+        </p>
+    </div>
+</footer>
+{% endblock %}

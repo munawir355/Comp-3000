@@ -1,0 +1,375 @@
+/* ========================================================
+   CyberAware - Light Theme Stylesheet
+   Primary: #1a56db | Accent: #0ea5e9 | BG: #f0f4f8
+   ======================================================== */
+
+:root {
+    --primary: #1a56db;
+    --primary-dark: #1347c0;
+    --accent: #0ea5e9;
+    --bg-main: #f0f4f8;
+    --bg-card: #ffffff;
+    --bg-sidebar: #ffffff;
+    --border: #e2e8f0;
+    --text-main: #1e293b;
+    --text-secondary: #64748b;
+    --success: #10b981;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-main);
+    color: var(--text-main);
+}
+
+/* ── SCROLLBAR ────────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #e2e8f0; }
+::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #1a56db; }
+
+/* ── SIDEBAR ─────────────────────────────────────────── */
+.sidebar {
+    transition: width 0.3s ease;
+}
+
+.sidebar-link {
+    color: #64748b;
+    border-radius: 8px;
+    padding: 10px 14px;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.sidebar-link:hover {
+    background: #eff6ff;
+    color: #1a56db;
+    text-decoration: none;
+}
+
+.sidebar-link.active {
+    background: #1a56db;
+    color: #ffffff;
+    border-left: none;
+    padding-left: 14px;
+    box-shadow: 0 2px 8px rgba(26, 86, 219, 0.3);
+}
+
+.sidebar-link.active i {
+    color: #ffffff;
+}
+
+/* ── STAT CARDS ──────────────────────────────────────── */
+.stat-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(26, 86, 219, 0.15) !important;
+}
+
+/* ── FEATURE CARDS ───────────────────────────────────── */
+.feature-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.feature-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 30px rgba(26, 86, 219, 0.15) !important;
+}
+
+/* ── COURSE CARDS ────────────────────────────────────── */
+.card:hover {
+    border-color: #1a56db !important;
+}
+
+/* ── FORMS ───────────────────────────────────────────── */
+.form-control,
+.form-select {
+    background-color: #ffffff;
+    border-color: #e2e8f0;
+    color: #1e293b;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #1a56db;
+    box-shadow: 0 0 0 3px rgba(26, 86, 219, 0.12);
+    outline: none;
+    background-color: #ffffff;
+    color: #1e293b;
+}
+
+.form-control::placeholder {
+    color: #94a3b8;
+}
+
+.form-label {
+    color: #475569;
+    font-weight: 500;
+    font-size: 14px;
+}
+
+.input-group-text {
+    background-color: #f8fafc;
+    border-color: #e2e8f0;
+    color: #64748b;
+}
+
+/* Override dark form controls anywhere they appear */
+.form-control.bg-dark,
+.form-select.bg-dark {
+    background-color: #ffffff !important;
+    border-color: #e2e8f0 !important;
+    color: #1e293b !important;
+}
+
+.form-control.bg-dark:focus,
+.form-select.bg-dark:focus {
+    border-color: #1a56db !important;
+    box-shadow: 0 0 0 3px rgba(26, 86, 219, 0.12) !important;
+    background-color: #ffffff !important;
+    color: #1e293b !important;
+}
+
+.input-group-text.bg-dark {
+    background-color: #f8fafc !important;
+    border-color: #e2e8f0 !important;
+    color: #64748b !important;
+}
+
+.border-secondary {
+    border-color: #e2e8f0 !important;
+}
+
+/* ── BUTTONS ─────────────────────────────────────────── */
+.btn-primary,
+.btn-info {
+    background: linear-gradient(135deg, #1a56db, #0ea5e9);
+    border: none;
+    color: #fff;
+    font-weight: 600;
+    transition: opacity 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
+}
+
+.btn-primary:hover,
+.btn-info:hover {
+    opacity: 0.92;
+    transform: translateY(-1px);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(26, 86, 219, 0.35);
+}
+
+.btn-primary:active,
+.btn-info:active {
+    transform: translateY(0);
+    color: #fff;
+}
+
+.btn-outline-primary,
+.btn-outline-info {
+    border-color: #1a56db;
+    color: #1a56db;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.btn-outline-primary:hover,
+.btn-outline-info:hover {
+    background: #1a56db;
+    border-color: #1a56db;
+    color: #ffffff;
+}
+
+/* ── TABLES ──────────────────────────────────────────── */
+.table {
+    color: #1e293b;
+}
+
+.table thead th {
+    background-color: #f8fafc;
+    color: #64748b;
+    font-weight: 600;
+    font-size: 13px;
+    border-bottom: 2px solid #e2e8f0;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+
+.table-dark {
+    --bs-table-bg: transparent;
+    --bs-table-color: #1e293b;
+    --bs-table-hover-bg: #f0f4f8;
+}
+
+.table-hover tbody tr:hover {
+    background-color: #f8fafc;
+}
+
+/* ── QUIZ OPTIONS ────────────────────────────────────── */
+.quiz-option:hover {
+    border-color: #1a56db !important;
+    background: #eff6ff !important;
+}
+
+/* ── COURSE CONTENT ──────────────────────────────────── */
+.course-content h2,
+.course-content h3,
+.course-content h4 {
+    color: #1a56db;
+    margin-top: 1.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.course-content p {
+    color: #334155;
+    line-height: 1.7;
+}
+
+.course-content ul,
+.course-content ol {
+    color: #334155;
+    padding-left: 1.5rem;
+    line-height: 1.8;
+}
+
+.course-content strong {
+    color: #1e293b;
+}
+
+.course-content code {
+    background: #eff6ff;
+    color: #1a56db;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.9em;
+}
+
+.course-content blockquote {
+    border-left: 3px solid #1a56db;
+    padding-left: 1rem;
+    color: #64748b;
+    margin: 1rem 0;
+}
+
+/* ── BADGES ──────────────────────────────────────────── */
+.badge {
+    font-weight: 600;
+    letter-spacing: 0.3px;
+}
+
+/* ── PROGRESS ────────────────────────────────────────── */
+.progress {
+    background-color: #e2e8f0;
+    overflow: visible;
+}
+
+/* ── ALERTS ──────────────────────────────────────────── */
+.alert-success {
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid #10b981;
+    color: #065f46;
+}
+
+.alert-danger {
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid #ef4444;
+    color: #7f1d1d;
+}
+
+.alert-warning {
+    background: rgba(245, 158, 11, 0.1);
+    border: 1px solid #f59e0b;
+    color: #78350f;
+}
+
+.alert-info {
+    background: rgba(14, 165, 233, 0.1);
+    border: 1px solid #0ea5e9;
+    color: #0c4a6e;
+}
+
+/* ── FLASH MESSAGES ──────────────────────────────────── */
+.flash-container {
+    max-width: 400px;
+}
+
+/* ── NAVBAR (employee) ───────────────────────────────── */
+.navbar-light .nav-link.active {
+    color: #1a56db !important;
+    border-bottom: 2px solid #1a56db;
+}
+
+/* ── ANIMATIONS ──────────────────────────────────────── */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.card {
+    animation: fadeInUp 0.3s ease forwards;
+}
+
+/* ── PHISHING CHOICE BUTTONS ─────────────────────────── */
+.phishing-choice {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    user-select: none;
+}
+
+.phishing-choice:hover {
+    transform: scale(1.02);
+    box-shadow: 0 6px 20px rgba(26, 86, 219, 0.2);
+}
+
+/* ── CARDS BASE ──────────────────────────────────────── */
+.card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+
+/* ── DROPDOWN MENUS ──────────────────────────────────── */
+.dropdown-menu {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+}
+
+.dropdown-item {
+    color: #475569;
+}
+
+.dropdown-item:hover {
+    background: #f0f4f8;
+    color: #1a56db;
+}
+
+/* ── RESPONSIVE FIXES ────────────────────────────────── */
+@media (max-width: 768px) {
+    .sidebar {
+        display: none !important;
+    }
+
+    .flex-grow-1[style*="margin-left:260px"] {
+        margin-left: 0 !important;
+    }
+}

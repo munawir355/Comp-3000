@@ -1,0 +1,97 @@
+{% extends "employee/layout.html" %}
+{% block title %}{{ quiz.title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-xl-8">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h4 style="color:#1e293b;" class="fw-bold mb-1">{{ quiz.title }}</h4>
+                <p style="color:#64748b;" class="mb-0">Course: {{ course.title }}</p>
+            </div>
+            <div class="text-end">
+                <span class="badge bg-primary fs-6">{{ attempts_remaining }} attempt(s) left</span>
+            </div>
+        </div>
+
+        <div class="alert mb-4" style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;">
+            <i class="fas fa-info-circle me-2" style="color:#1a56db;"></i>
+            <span style="color:#1e40af;">Answer all 5 questions and click Submit. You have <strong>{{ attempts_remaining }}</strong> attempt(s) remaining.</span>
+        </div>
+
+        <form method="POST" id="quizForm">
+            {% for q in questions %}
+            <div class="card mb-3" style="border-radius:12px;">
+                <div class="card-body p-4">
+                    <div class="d-flex gap-3 align-items-start">
+                        <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold"
+                             style="width:32px;height:32px;background:#1a56db;flex-shrink:0;">{{ loop.index }}</div>
+                        <div class="flex-grow-1">
+                            <p style="color:#1e293b;" class="fw-bold mb-3">{{ q.question_text }}</p>
+                            <div class="row g-2">
+                                {% for opt, label in [('a', q.option_a), ('b', q.option_b), ('c', q.option_c), ('d', q.option_d)] %}
+                                <div class="col-12">
+                                    <label class="quiz-option d-flex align-items-center gap-3 p-3 rounded cursor-pointer"
+                                           style="background:#f8fafc;border:2px solid #e2e8f0;border-radius:8px;cursor:pointer;transition:all 0.2s;">
+                                        <input type="radio" name="q_{{ q.id }}" value="{{ opt }}" required class="quiz-radio" style="display:none;">
+                                        <span class="badge" style="width:26px;min-width:26px;background:#e2e8f0;color:#64748b;">{{ opt|upper }}</span>
+                                        <span style="color:#334155;">{{ label }}</span>
+                                    </label>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+
+            <div class="d-flex gap-3 justify-content-between">
+                <a href="{{ url_for('employee.course_detail', course_id=course.id) }}"
+                   class="btn btn-outline-secondary px-4">
+                    <i class="fas fa-arrow-left me-2"></i>Back
+                </a>
+                <button type="submit" class="btn btn-primary px-5 fw-bold">
+                    <i class="fas fa-paper-plane me-2"></i>Submit Quiz
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.querySelectorAll('.quiz-option').forEach(function(label) {
+    label.addEventListener('click', function() {
+        var radio = this.querySelector('.quiz-radio');
+        radio.checked = true;
+        var name = radio.name;
+        document.querySelectorAll('input[name="' + name + '"]').forEach(function(r) {
+            r.closest('.quiz-option').style.borderColor = '#e2e8f0';
+            r.closest('.quiz-option').style.background = '#f8fafc';
+            r.closest('.quiz-option').querySelector('.badge').style.background = '#e2e8f0';
+            r.closest('.quiz-option').querySelector('.badge').style.color = '#64748b';
+        });
+        this.style.borderColor = '#1a56db';
+        this.style.background = '#eff6ff';
+        this.querySelector('.badge').style.background = '#1a56db';
+        this.querySelector('.badge').style.color = '#ffffff';
+    });
+});
+
+document.getElementById('quizForm').addEventListener('submit', function(e) {
+    var questions = document.querySelectorAll('.quiz-radio');
+    var names = new Set();
+    questions.forEach(function(r) { names.add(r.name); });
+    var answered = 0;
+    names.forEach(function(name) {
+        if (document.querySelector('input[name="' + name + '"]:checked')) answered++;
+    });
+    if (answered < names.size) {
+        e.preventDefault();
+        alert('Please answer all ' + names.size + ' questions before submitting.');
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends "admin/layout.html" %}
+{% block title %}{{ 'Edit' if existing_quiz else 'Create' }} Quiz{% endblock %}
+{% block page_title %}Quiz for: {{ course.title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-xl-9">
+        <div class="alert mb-4" style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;">
+            <i class="fas fa-info-circle me-2" style="color:#1a56db;"></i>
+            <span style="color:#1e40af;">Create exactly 5 multiple-choice questions. Each must have 4 options and a correct answer.</span>
+        </div>
+
+        <div class="card" style="border-radius:12px;">
+            <div class="card-header py-3" style="background:#f8fafc;border-bottom:1px solid #e2e8f0;border-radius:12px 12px 0 0;">
+                <h6 style="color:#1e293b;" class="mb-0 fw-bold">
+                    <i class="fas fa-question-circle me-2 text-warning"></i>
+                    {{ 'Edit Quiz Questions' if existing_quiz else 'Create Quiz Questions' }}
+                </h6>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST">
+                    <div class="mb-4">
+                        <label class="form-label">Quiz Title</label>
+                        <input type="text" name="quiz_title" class="form-control"
+                               value="{{ existing_quiz.title if existing_quiz else course.title + ' Quiz' }}"
+                               placeholder="Quiz title...">
+                    </div>
+
+                    {% for i in range(1, 6) %}
+                    {% set q = existing_questions[i-1] if existing_questions and existing_questions|length >= i else None %}
+                    <div class="card mb-4 p-3" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;border-left:4px solid #1a56db;">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold me-2"
+                                 style="width:32px;height:32px;background:#1a56db;flex-shrink:0;">{{ i }}</div>
+                            <h6 style="color:#1e293b;" class="mb-0 fw-bold">Question {{ i }}</h6>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small">Question Text *</label>
+                            <textarea name="q{{ i }}_text" class="form-control" rows="2"
+                                      placeholder="Enter question..." required>{{ q.question_text if q else '' }}</textarea>
+                        </div>
+
+                        <div class="row g-2 mb-3">
+                            {% for opt in ['a', 'b', 'c', 'd'] %}
+                            <div class="col-md-6">
+                                <label class="form-label small">Option {{ opt|upper }}</label>
+                                <div class="input-group input-group-sm">
+                                    <span class="input-group-text fw-bold" style="color:#1a56db;background:#eff6ff;border-color:#bfdbfe;">{{ opt|upper }}</span>
+                                    <input type="text" name="q{{ i }}_{{ opt }}" class="form-control"
+                                           placeholder="Option {{ opt|upper }}..."
+                                           value="{{ q['option_' + opt] if q else '' }}" required>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="row g-2">
+                            <div class="col-md-4">
+                                <label class="form-label small">Correct Answer *</label>
+                                <select name="q{{ i }}_correct" class="form-select form-select-sm" required>
+                                    <option value="">Select...</option>
+                                    {% for opt in ['a', 'b', 'c', 'd'] %}
+                                    <option value="{{ opt }}" {% if q and q.correct_answer == opt %}selected{% endif %}>
+                                        Option {{ opt|upper }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-8">
+                                <label class="form-label small">Explanation (shown after quiz)</label>
+                                <input type="text" name="q{{ i }}_explanation" class="form-control form-control-sm"
+                                       placeholder="Why is this the correct answer?"
+                                       value="{{ q.explanation if q else '' }}">
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="fas fa-save me-2"></i>{{ 'Update Quiz' if existing_quiz else 'Save Quiz' }}
+                        </button>
+                        <a href="{{ url_for('admin.courses') }}" class="btn btn-outline-secondary px-4">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

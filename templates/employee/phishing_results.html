@@ -1,0 +1,109 @@
+{% extends "employee/layout.html" %}
+{% block title %}Phishing Test Results{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-xl-9">
+        <!-- Score -->
+        <div class="card mb-4 text-center p-4"
+             style="background:linear-gradient(135deg,{% if (score/total*100) >= 80 %}#10b981,#34d399{% elif (score/total*100) >= 60 %}#f59e0b,#fbbf24{% else %}#ef4444,#f87171{% endif %});border:none;border-radius:16px;">
+            <i class="fas fa-fish text-white fs-1 mb-3"></i>
+            <h3 class="text-white fw-bold">
+                {% if (score/total*100) >= 80 %}Excellent Security Awareness!
+                {% elif (score/total*100) >= 60 %}Good Effort!
+                {% else %}Keep Practicing!
+                {% endif %}
+            </h3>
+            <div class="display-4 fw-bold my-3 text-white">
+                {{ score }}/{{ total }}
+            </div>
+            <p style="color:rgba(255,255,255,0.85);">{{ "%.0f"|format(score/total*100) }}% of emails correctly identified</p>
+        </div>
+
+        <!-- Detailed Results -->
+        <h5 style="color:#1e293b;" class="mb-3 fw-bold"><i class="fas fa-envelope me-2" style="color:#1a56db;"></i>Email Analysis</h5>
+
+        {% for a in answers %}
+        <div class="card mb-3"
+             style="border-radius:12px;border-left:4px solid {% if a.is_correct %}#10b981{% else %}#ef4444{% endif %};">
+            <div class="card-header py-2 d-flex justify-content-between align-items-center"
+                 style="background:{% if a.is_correct %}#ecfdf5{% else %}#fef2f2{% endif %};border-bottom:1px solid #e2e8f0;border-radius:12px 12px 0 0;">
+                <span style="color:#1e293b;" class="fw-bold small">Email {{ loop.index }}: {{ a.email.subject[:60] }}</span>
+                <span class="badge {% if a.is_correct %}bg-success{% else %}bg-danger{% endif %}">
+                    <i class="fas fa-{% if a.is_correct %}check{% else %}times{% endif %} me-1"></i>
+                    {{ 'Correct' if a.is_correct else 'Incorrect' }}
+                </span>
+            </div>
+            <div class="card-body p-3">
+                <!-- Email preview -->
+                <div class="p-3 mb-3 rounded" style="background:#f8fafc;border:1px solid #e2e8f0;font-size:13px;">
+                    <div class="mb-1"><span style="color:#94a3b8;">From:</span> <code style="color:#475569;">{{ a.email.sender }}</code></div>
+                    <div class="mb-2"><span style="color:#94a3b8;">Subject:</span> <strong style="color:#1e293b;">{{ a.email.subject }}</strong></div>
+                    <div style="color:#64748b;max-height:80px;overflow:hidden;">{{ a.email.body[:300] }}{% if a.email.body|length > 300 %}...{% endif %}</div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div style="color:#94a3b8;" class="small mb-1">Your answer</div>
+                        <span class="badge {% if a.user_prediction %}bg-danger{% else %}bg-success{% endif %} fs-6">
+                            <i class="fas fa-{% if a.user_prediction %}fish{% else %}check{% endif %} me-1"></i>
+                            {{ 'Phishing' if a.user_prediction else 'Legitimate' }}
+                        </span>
+                    </div>
+                    <div class="col-md-4">
+                        <div style="color:#94a3b8;" class="small mb-1">Actual email</div>
+                        <span class="badge {% if a.email.is_phishing %}bg-danger{% else %}bg-success{% endif %} fs-6">
+                            <i class="fas fa-{% if a.email.is_phishing %}fish{% else %}check{% endif %} me-1"></i>
+                            {{ 'Phishing' if a.email.is_phishing else 'Legitimate' }}
+                        </span>
+                    </div>
+                    <div class="col-md-4">
+                        <div style="color:#94a3b8;" class="small mb-1">AI model confidence</div>
+                        {% if a.model_prediction is not none %}
+                        <span class="badge {% if a.model_prediction %}bg-danger{% else %}bg-primary{% endif %} fs-6">
+                            {{ 'Phishing' if a.model_prediction else 'Legitimate' }}
+                            <small>({{ "%.0f"|format(a.model_confidence * 100) }}%)</small>
+                        </span>
+                        {% else %}
+                        <span style="color:#94a3b8;" class="small">Model unavailable</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% if a.email.is_phishing and a.indicators %}
+                <div class="mt-3 p-3 rounded" style="background:#fef2f2;border:1px solid #fca5a5;">
+                    <div class="text-danger small fw-bold mb-2">
+                        <i class="fas fa-exclamation-triangle me-1"></i>Phishing Indicators Detected:
+                    </div>
+                    <ul class="mb-0 ps-3">
+                        {% for ind in a.indicators %}
+                        <li style="color:#64748b;" class="small">{{ ind }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% elif not a.email.is_phishing %}
+                <div class="mt-3 p-3 rounded" style="background:#ecfdf5;border:1px solid #86efac;">
+                    <div class="text-success small">
+                        <i class="fas fa-check-circle me-1"></i>
+                        This was a legitimate email. No phishing indicators found.
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+
+        <div class="d-flex gap-3 mt-4">
+            <a href="{{ url_for('employee.dashboard') }}" class="btn btn-outline-secondary px-4">
+                <i class="fas fa-home me-2"></i>Dashboard
+            </a>
+            <a href="{{ url_for('phishing.phishing_test') }}" class="btn btn-danger px-4">
+                <i class="fas fa-redo me-2"></i>Try Again
+            </a>
+            <a href="{{ url_for('phishing.phishing_custom') }}" class="btn btn-outline-primary px-4">
+                <i class="fas fa-search me-2"></i>Check a Real Email
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

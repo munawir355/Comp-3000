@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block body_class %}admin-layout{% endblock %}
+
+{% block layout %}
+<div class="d-flex" style="min-height:100vh;">
+    <!-- Sidebar -->
+    <nav class="sidebar d-flex flex-column" style="width:260px; min-height:100vh; background:#ffffff; border-right:1px solid #e2e8f0; position:fixed; z-index:100; top:0; left:0; overflow-y:auto; box-shadow:2px 0 8px rgba(0,0,0,0.06);">
+        <div class="p-3 border-bottom" style="border-color:#e2e8f0 !important;">
+            <a href="{{ url_for('index') }}" class="text-decoration-none d-flex align-items-center gap-2">
+                <i class="fas fa-shield-alt fs-4" style="color:#1a56db;"></i>
+                <span class="fw-bold fs-5"><span style="color:#1a56db;">Cyber</span><span style="color:#1e293b;">Aware</span></span>
+            </a>
+            <div class="mt-2">
+                <span class="badge" style="background:#fee2e2;color:#991b1b;font-size:11px;">Admin Panel</span>
+            </div>
+        </div>
+
+        <div class="p-3 border-bottom" style="border-color:#e2e8f0 !important;">
+            <div class="d-flex align-items-center gap-2">
+                <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold"
+                     style="width:38px;height:38px;background:linear-gradient(135deg,#1a56db,#0ea5e9);">
+                    {{ current_user.first_name[0] }}{{ current_user.last_name[0] }}
+                </div>
+                <div>
+                    <div style="color:#1e293b;" class="small fw-bold">{{ current_user.full_name }}</div>
+                    <div style="color:#64748b;font-size:11px;">Administrator</div>
+                </div>
+            </div>
+        </div>
+
+        <ul class="nav flex-column p-2 flex-grow-1">
+            <li class="nav-item mb-1">
+                <a href="{{ url_for('admin.dashboard') }}"
+                   class="nav-link sidebar-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}">
+                    <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                </a>
+            </li>
+            <li class="nav-item mb-1">
+                <a href="{{ url_for('admin.users') }}"
+                   class="nav-link sidebar-link {% if request.endpoint in ('admin.users','admin.toggle_user','admin.change_role','admin.create_user') %}active{% endif %}">
+                    <i class="fas fa-users me-2"></i>Users
+                </a>
+            </li>
+            <li class="nav-item mb-1">
+                <a href="{{ url_for('admin.courses') }}"
+                   class="nav-link sidebar-link {% if 'course' in request.endpoint or 'quiz' in request.endpoint %}active{% endif %}">
+                    <i class="fas fa-book me-2"></i>Courses
+                </a>
+            </li>
+            <li class="nav-item mb-1">
+                <a href="{{ url_for('admin.reports') }}"
+                   class="nav-link sidebar-link {% if request.endpoint == 'admin.reports' %}active{% endif %}">
+                    <i class="fas fa-chart-bar me-2"></i>Reports
+                </a>
+            </li>
+            <li class="nav-item mb-1">
+                <a href="{{ url_for('admin.phishing_reports') }}"
+                   class="nav-link sidebar-link {% if request.endpoint in ('admin.phishing_reports','admin.update_phishing_report') %}active{% endif %}">
+                    <i class="fas fa-flag me-2"></i>Phishing Reports
+                    {% if pending_reports_count and pending_reports_count > 0 %}
+                    <span class="badge ms-auto" style="background:#ef4444;font-size:10px;">{{ pending_reports_count }}</span>
+                    {% endif %}
+                </a>
+            </li>
+            <li class="nav-item mt-auto">
+                <hr style="border-color:#e2e8f0;">
+            </li>
+            <li class="nav-item">
+                <a href="{{ url_for('auth.logout') }}" class="nav-link sidebar-link text-danger">
+                    <i class="fas fa-sign-out-alt me-2"></i>Logout
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Main content -->
+    <div class="flex-grow-1" style="margin-left:260px; background:#f0f4f8; min-height:100vh;">
+        <!-- Top bar -->
+        <div class="px-4 py-3 d-flex align-items-center justify-content-between"
+             style="background:#ffffff; border-bottom:1px solid #e2e8f0; position:sticky; top:0; z-index:99; box-shadow:0 1px 4px rgba(0,0,0,0.06);">
+            <h5 style="color:#1e293b;" class="mb-0 fw-bold">{% block page_title %}Dashboard{% endblock %}</h5>
+            <div style="color:#64748b;" class="small">
+                <i class="fas fa-calendar me-1"></i>
+                <span id="currentDate"></span>
+            </div>
+        </div>
+
+        <div class="p-4">
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+</div>
+
+<script>
+// Set current date
+var d = new Date();
+var options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+var el = document.getElementById('currentDate');
+if (el) el.textContent = d.toLocaleDateString('en-GB', options);
+</script>
+{% endblock %}

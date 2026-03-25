@@ -1,0 +1,211 @@
+{% extends "employee/layout.html" %}
+{% block title %}Custom Email Phishing Checker{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-xl-9">
+
+        <div class="d-flex align-items-center gap-3 mb-4">
+            <a href="{{ url_for('phishing.phishing_test') }}" class="btn btn-outline-secondary btn-sm">
+                <i class="fas fa-arrow-left me-1"></i>Back to Awareness Test
+            </a>
+            <h4 style="color:#1e293b;" class="fw-bold mb-0">
+                <i class="fas fa-search me-2" style="color:#1a56db;"></i>Check a Suspicious Email
+            </h4>
+        </div>
+
+        <div class="alert mb-4" style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;">
+            <i class="fas fa-info-circle me-2" style="color:#1a56db;"></i>
+            <span style="color:#1e40af;">Paste any email you received and our AI model will analyse it for phishing indicators.</span>
+        </div>
+
+        <!-- Input Form -->
+        <div class="card mb-4" style="border-radius:12px;">
+            <div class="card-header py-3" style="background:#f8fafc;border-bottom:1px solid #e2e8f0;border-radius:12px 12px 0 0;">
+                <h6 style="color:#1e293b;" class="mb-0 fw-bold"><i class="fas fa-envelope me-2" style="color:#1a56db;"></i>Enter Email Details</h6>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">Sender Email Address</label>
+                        <input type="text" name="sender" class="form-control"
+                               placeholder="e.g. support@paypa1-secure.net"
+                               value="{{ result.sender if result else '' }}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email Subject</label>
+                        <input type="text" name="subject" class="form-control"
+                               placeholder="e.g. URGENT: Verify your account now"
+                               value="{{ result.subject if result else '' }}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email Body <span class="text-danger">*</span></label>
+                        <textarea name="body" class="form-control" rows="8"
+                                  placeholder="Paste the full email body here..." required>{{ result.body if result else '' }}</textarea>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary px-4 fw-bold">
+                            <i class="fas fa-robot me-2"></i>Analyse with AI
+                        </button>
+                        {% if result %}
+                        <button type="button" class="btn btn-outline-secondary px-4"
+                                onclick="document.querySelectorAll('input,textarea').forEach(e=>e.value='')">
+                            <i class="fas fa-redo me-1"></i>Clear
+                        </button>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- AI Result -->
+        {% if result %}
+        <div class="card mb-4" style="border-radius:12px;border-left:4px solid {{ '#ef4444' if result.is_phishing else '#10b981' }};">
+            <div class="card-header py-3"
+                 style="background:{{ '#fef2f2' if result.is_phishing else '#ecfdf5' }};border-bottom:1px solid {{ '#fca5a5' if result.is_phishing else '#86efac' }};border-radius:12px 12px 0 0;">
+                <div class="d-flex align-items-center justify-content-between">
+                    <h5 class="mb-0 {{ 'text-danger' if result.is_phishing else 'text-success' }} fw-bold">
+                        {% if result.is_phishing %}
+                        <i class="fas fa-exclamation-triangle me-2"></i>PHISHING DETECTED
+                        {% else %}
+                        <i class="fas fa-check-circle me-2"></i>APPEARS LEGITIMATE
+                        {% endif %}
+                    </h5>
+                    <span class="badge fs-6"
+                          style="background:{{ '#ef4444' if result.is_phishing else '#10b981' }};">
+                        AI Confidence: {{ result.model_confidence }}%
+                    </span>
+                </div>
+            </div>
+            <div class="card-body p-4">
+
+                <!-- Confidence Bar -->
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between mb-1">
+                        <small style="color:#64748b;">AI Confidence Level</small>
+                        <small class="{{ 'text-danger' if result.is_phishing else 'text-success' }} fw-bold">{{ result.model_confidence }}%</small>
+                    </div>
+                    <div class="progress" style="height:10px;border-radius:5px;">
+                        <div class="progress-bar {{ 'bg-danger' if result.is_phishing else 'bg-success' }}"
+                             style="width:{{ result.model_confidence }}%;border-radius:5px;"></div>
+                    </div>
+                </div>
+
+                <!-- Verdict -->
+                <div class="alert mb-4"
+                     style="background:{{ '#fef2f2' if result.is_phishing else '#ecfdf5' }};border:1px solid {{ '#fca5a5' if result.is_phishing else '#86efac' }};border-radius:8px;">
+                    {% if result.is_phishing %}
+                    <strong class="text-danger">Warning:</strong>
+                    <span style="color:#475569;" class="ms-1">This email shows strong signs of a phishing attempt. Do NOT click any links, download attachments, or provide any personal information. Report it to your IT team.</span>
+                    {% else %}
+                    <strong class="text-success">Likely Safe:</strong>
+                    <span style="color:#475569;" class="ms-1">Our AI model did not detect strong phishing indicators in this email. However, always stay cautious and verify unexpected requests through official channels.</span>
+                    {% endif %}
+                </div>
+
+                <!-- Report to Admin button (only when phishing detected) -->
+                {% if result.is_phishing %}
+                <div class="mb-4 p-3" style="background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <strong style="color:#92400e;"><i class="fas fa-flag me-2"></i>Report this email to your IT Admin?</strong>
+                            <p style="color:#78350f;" class="small mb-0 mt-1">If you received this in your actual inbox, you should report it for investigation.</p>
+                        </div>
+                        <button class="btn btn-sm ms-3" style="background:#f59e0b;color:#ffffff;border:none;border-radius:8px;white-space:nowrap;"
+                                data-bs-toggle="modal" data-bs-target="#reportModal">
+                            <i class="fas fa-flag me-1"></i>Report to Admin
+                        </button>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Indicators -->
+                <h6 style="color:#1e293b;" class="mb-3 fw-bold"><i class="fas fa-search me-2 text-warning"></i>Phishing Indicators Found</h6>
+                {% if result.indicators %}
+                <ul class="list-unstyled">
+                    {% for ind in result.indicators %}
+                    <li class="mb-2 d-flex align-items-start">
+                        <i class="fas fa-exclamation-circle text-warning me-2 mt-1"></i>
+                        <span style="color:#64748b;">{{ ind }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p style="color:#64748b;"><i class="fas fa-check text-success me-2"></i>No obvious phishing indicators detected.</p>
+                {% endif %}
+
+                <!-- Tips -->
+                <hr style="border-color:#e2e8f0;">
+                <h6 style="color:#1e293b;" class="mb-3 fw-bold"><i class="fas fa-lightbulb text-warning me-2"></i>General Tips</h6>
+                <div class="row g-2">
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-start gap-2">
+                            <i class="fas fa-link mt-1" style="color:#1a56db;"></i>
+                            <small style="color:#64748b;">Hover over links before clicking to see the real URL destination.</small>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-start gap-2">
+                            <i class="fas fa-user-shield mt-1" style="color:#1a56db;"></i>
+                            <small style="color:#64748b;">Legitimate companies never ask for passwords or full card numbers via email.</small>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-start gap-2">
+                            <i class="fas fa-clock text-warning mt-1"></i>
+                            <small style="color:#64748b;">Urgency and threats ("your account will be closed") are classic phishing tactics.</small>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-start gap-2">
+                            <i class="fas fa-at mt-1" style="color:#1a56db;"></i>
+                            <small style="color:#64748b;">Check sender domain carefully — attackers use lookalike domains (paypa1.com vs paypal.com).</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Report Modal -->
+        {% if result.is_phishing %}
+        <div class="modal fade" id="reportModal" tabindex="-1">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content" style="border:none;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,0.15);">
+                    <div class="modal-header" style="background:#fff7ed;border-bottom:1px solid #fed7aa;border-radius:16px 16px 0 0;">
+                        <h5 class="modal-title fw-bold" style="color:#92400e;">
+                            <i class="fas fa-flag me-2"></i>Report Phishing Email to Admin
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <form method="POST" action="{{ url_for('phishing.report_phishing') }}">
+                        <div class="modal-body p-4">
+                            <input type="hidden" name="sender" value="{{ result.sender }}">
+                            <input type="hidden" name="subject" value="{{ result.subject }}">
+                            <input type="hidden" name="body" value="{{ result.body }}">
+                            <div class="mb-3 p-3" style="background:#f8fafc;border-radius:8px;border:1px solid #e2e8f0;">
+                                <div class="small mb-1" style="color:#94a3b8;">Email being reported:</div>
+                                <div style="color:#475569;font-size:13px;"><strong>From:</strong> {{ result.sender or 'Unknown' }}</div>
+                                <div style="color:#475569;font-size:13px;"><strong>Subject:</strong> {{ result.subject or 'No Subject' }}</div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Why are you reporting this email? (optional)</label>
+                                <textarea name="reason" class="form-control" rows="3"
+                                          placeholder="Describe why you think this is suspicious or how you received it..."></textarea>
+                            </div>
+                        </div>
+                        <div class="modal-footer" style="background:#f8fafc;border-top:1px solid #e2e8f0;border-radius:0 0 16px 16px;">
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn px-4 fw-bold" style="background:#f59e0b;color:#ffffff;border:none;">
+                                <i class="fas fa-flag me-2"></i>Submit Report
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}404 Not Found{% endblock %}
+{% block body_class %}{% endblock %}
+{% block layout %}
+<div class="min-vh-100 d-flex align-items-center justify-content-center"
+     style="background:linear-gradient(135deg,#1a56db,#0ea5e9);">
+    <div class="text-center">
+        <div class="display-1 fw-bold text-white" style="font-size:8rem;opacity:0.3;">404</div>
+        <h2 class="text-white fw-bold mb-3">Page Not Found</h2>
+        <p style="color:rgba(255,255,255,0.75);" class="mb-4">The page you are looking for doesn't exist.</p>
+        <a href="{{ url_for('index') }}" class="btn px-4 fw-bold"
+           style="background:#ffffff;color:#1a56db;border:none;border-radius:8px;">
+            <i class="fas fa-home me-2"></i>Go Home
+        </a>
+    </div>
+</div>
+{% endblock %}

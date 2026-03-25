@@ -1,0 +1,172 @@
+{% extends "employee/layout.html" %}
+{% block title %}{{ course.title }}{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{{ url_for('employee.courses') }}" class="btn btn-outline-secondary btn-sm">
+        <i class="fas fa-arrow-left me-1"></i>Back to Courses
+    </a>
+</div>
+
+<div class="row g-4">
+    <!-- Course Content -->
+    <div class="col-xl-8">
+        <div class="card mb-3" style="border-radius:12px;">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="badge"
+                          style="background:{% if course.category == 'Phishing Awareness' %}#fef2f2;color:#991b1b{% elif course.category == 'Password Security' %}#eff6ff;color:#1e40af{% elif course.category == 'System Security' %}#ecfdf5;color:#065f46{% elif course.category == 'Data Protection' %}#fffbeb;color:#92400e{% else %}#f5f3ff;color:#5b21b6{% endif %};">
+                        {{ course.category }}
+                    </span>
+                    {% if enrollment %}
+                    <span class="badge {% if enrollment.status == 'completed' %}bg-success{% elif enrollment.status == 'in_progress' %}bg-warning{% else %}bg-secondary{% endif %}">
+                        {{ enrollment.status | replace('_', ' ') | title }}
+                    </span>
+                    {% endif %}
+                </div>
+                <h3 style="color:#1e293b;" class="fw-bold mb-3">{{ course.title }}</h3>
+                {% if course.description %}
+                <p style="color:#64748b;">{{ course.description }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if not enrollment %}
+        <div class="alert mb-3" style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <i class="fas fa-info-circle me-2" style="color:#1a56db;"></i>
+                    <span style="color:#1e40af;">Enroll to access the full course content and quiz.</span>
+                </div>
+                <form method="POST" action="{{ url_for('employee.enroll_course', course_id=course.id) }}">
+                    <button type="submit" class="btn btn-primary btn-sm">
+                        <i class="fas fa-plus me-1"></i>Enroll Now
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if enrollment and course.attachment_filename %}
+        <div class="card mb-3" style="border-radius:12px;">
+            <div class="card-body p-3 d-flex align-items-center justify-content-between">
+                <div>
+                    <i class="fas fa-paperclip me-2" style="color:#1a56db;"></i>
+                    <span style="color:#1e293b;">Course Material: <strong>{{ course.attachment_original_name }}</strong></span>
+                </div>
+                <a href="{{ url_for('admin.download_attachment', course_id=course.id) }}" class="btn btn-outline-primary btn-sm">
+                    <i class="fas fa-download me-1"></i>Download
+                </a>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if enrollment and course.content %}
+        <div class="card" style="border-radius:12px;">
+            <div class="card-header py-3" style="background:#f8fafc;border-bottom:1px solid #e2e8f0;border-radius:12px 12px 0 0;">
+                <h6 style="color:#1e293b;" class="mb-0 fw-bold"><i class="fas fa-file-alt me-2" style="color:#1a56db;"></i>Course Content</h6>
+            </div>
+            <div class="card-body p-4 course-content">
+                {{ course.content | safe }}
+            </div>
+        </div>
+        {% elif not enrollment %}
+        <div class="card" style="border-radius:12px;opacity:0.6;">
+            <div class="card-body p-4 text-center py-5">
+                <i class="fas fa-lock fs-1 mb-3 d-block" style="color:#94a3b8;"></i>
+                <p style="color:#64748b;">Enroll in this course to access the content.</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-xl-4">
+        <!-- Course Info -->
+        <div class="card mb-3" style="border-radius:12px;">
+            <div class="card-body p-3">
+                <h6 style="color:#1e293b;" class="mb-3 fw-bold">Course Information</h6>
+                <div class="row g-2 text-center">
+                    <div class="col-6">
+                        <div class="p-2 rounded" style="background:#f8fafc;">
+                            <i class="fas fa-clock mb-1 d-block" style="color:#1a56db;"></i>
+                            <div style="color:#1e293b;" class="small fw-bold">{{ course.deadline_days }} days</div>
+                            <div style="color:#94a3b8;font-size:10px;">Deadline</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-2 rounded" style="background:#f8fafc;">
+                            <i class="fas fa-question-circle text-warning mb-1 d-block"></i>
+                            <div style="color:#1e293b;" class="small fw-bold">{{ '5 Questions' if quiz else 'No Quiz' }}</div>
+                            <div style="color:#94a3b8;font-size:10px;">Quiz</div>
+                        </div>
+                    </div>
+                </div>
+                {% if enrollment and enrollment.deadline_at %}
+                <div class="mt-2 p-2 rounded text-center" style="background:#fffbeb;border:1px solid #fde68a;">
+                    <div class="text-warning small fw-500">
+                        <i class="fas fa-calendar me-1"></i>
+                        Your deadline: {{ enrollment.deadline_at.strftime('%d %b %Y') }}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Quiz Panel -->
+        {% if quiz %}
+        <div class="card" style="border-radius:12px;border-left:4px solid {% if attempts_count >= 3 %}#94a3b8{% else %}#1a56db{% endif %};">
+            <div class="card-header py-3" style="background:#f8fafc;border-bottom:1px solid #e2e8f0;border-radius:12px 12px 0 0;">
+                <h6 style="color:#1e293b;" class="mb-0 fw-bold"><i class="fas fa-question-circle text-warning me-2"></i>{{ quiz.title }}</h6>
+            </div>
+            <div class="card-body p-3">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span style="color:#64748b;" class="small">Attempts used</span>
+                    <span style="color:#1e293b;" class="fw-bold">{{ attempts_count }}/3</span>
+                </div>
+
+                {% if quiz_attempts %}
+                <div class="mb-3">
+                    <div style="color:#94a3b8;" class="small mb-2">Your attempts:</div>
+                    {% for attempt in quiz_attempts %}
+                    {% set pct = (attempt.score / attempt.total_questions * 100)|int %}
+                    <div class="d-flex justify-content-between align-items-center p-2 rounded mb-1"
+                         style="background:#f8fafc;">
+                        <span style="color:#64748b;" class="small">Attempt #{{ attempt.attempt_number }}</span>
+                        <span class="badge {% if pct >= 80 %}bg-success{% elif pct >= 60 %}bg-warning{% else %}bg-danger{% endif %}">
+                            {{ attempt.score }}/{{ attempt.total_questions }} ({{ pct }}%)
+                        </span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% if enrollment %}
+                    {% if attempts_count < 3 %}
+                    <a href="{{ url_for('employee.take_quiz', quiz_id=quiz.id) }}"
+                       class="btn btn-warning w-100 fw-bold">
+                        <i class="fas fa-play me-2"></i>
+                        {{ 'Retake Quiz' if attempts_count > 0 else 'Start Quiz' }}
+                        <small class="d-block" style="font-weight:400;opacity:0.8;">{{ 3 - attempts_count }} attempt(s) remaining</small>
+                    </a>
+                    {% else %}
+                    <div class="btn btn-secondary w-100 disabled">
+                        <i class="fas fa-lock me-2"></i>Max Attempts Reached
+                    </div>
+                    {% endif %}
+                {% else %}
+                <div class="btn btn-outline-secondary w-100 disabled">Enroll to take quiz</div>
+                {% endif %}
+            </div>
+        </div>
+        {% else %}
+        <div class="card" style="border-radius:12px;opacity:0.6;">
+            <div class="card-body p-3 text-center">
+                <i class="fas fa-question-circle fs-2 mb-2 d-block" style="color:#94a3b8;"></i>
+                <p style="color:#64748b;" class="small mb-0">No quiz added for this course yet.</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
